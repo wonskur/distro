@@ -1,5 +1,8 @@
 declare -A packages=(
     [binutils]="https://sourceware.org/pub/binutils/releases/binutils-2.47.tar.xz"
+    [curl]="https://curl.se/download/curl-8.10.0.tar.xz"
+    [openssh]="https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.9p1.tar.gz"
+    [wget]="https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
     [gcc]="https://ftpmirror.gnu.org/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
     [glibc]="https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
     [gmp]="https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz"

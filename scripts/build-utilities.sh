@@ -165,6 +165,21 @@ build_autotools "inetutils-2.8.tar.gz" \
     --disable-rlogin \
     --disable-rsh
 
+build_autotools "curl-8.10.0.tar.xz" \
+    --with-openssl \
+    --without-libpsl \
+    --with-ca-path=/etc/ssl/certs
+
+build_autotools "wget-1.25.0.tar.gz" \
+    --with-ssl=openssl
+
+build_autotools "openssh-9.9p1.tar.gz" \
+    --with-privsep-path=/var/lib/sshd \
+    --with-default-path=/usr/bin \
+    --with-superuser-path=/usr/sbin:/usr/bin \
+    --with-pid-dir=/run \
+    --disable-strip
+
 echo
 echo "Building iproute2"
 
