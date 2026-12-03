@@ -98,6 +98,7 @@ build_libcap() {
     make -j"$JOBS" \
         prefix=/usr \
         lib=lib \
+        PAM_CAP=no \
         CC="$CC" \
         AR="$AR" \
         RANLIB="$RANLIB"
@@ -105,6 +106,7 @@ build_libcap() {
     make \
         prefix=/usr \
         lib=lib \
+        PAM_CAP=no \
         DESTDIR="$SYSROOT" \
         install
 }
@@ -146,6 +148,7 @@ build_autotools "util-linux-2.42.4.tar.xz" \
     --disable-setpriv \
     --disable-runuser \
     --disable-pylibmount \
+    --disable-irqtop \
     --without-python \
     --without-systemd \
     --without-systemdsystemunitdir
@@ -165,15 +168,16 @@ build_autotools "inetutils-2.8.tar.gz" \
     --disable-rlogin \
     --disable-rsh
 
-build_autotools "curl-8.10.0.tar.xz" \
+build_autotools "curl-8.23.0.tar.xz" \
     --with-openssl \
     --without-libpsl \
     --with-ca-path=/etc/ssl/certs
 
 build_autotools "wget-1.25.0.tar.gz" \
-    --with-ssl=openssl
+    --with-ssl=openssl \
+    CPPFLAGS="-DOPENSSL_NO_SSL3 -DOPENSSL_NO_SSL3_METHOD"
 
-build_autotools "openssh-9.9p1.tar.gz" \
+build_autotools "openssh-10.6p2.tar.gz" \
     --with-privsep-path=/var/lib/sshd \
     --with-default-path=/usr/bin \
     --with-superuser-path=/usr/sbin:/usr/bin \

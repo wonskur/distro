@@ -21,8 +21,9 @@ fi
 BUILDER_HOME="$(getent passwd "$BUILDER" | cut -d: -f6)"
 DISTRO="$BUILDER_HOME/distro"
 LOGS="$DISTRO/logs"
+STAMPS="$DISTRO/stamps"
 
-mkdir -p "$DISTRO"/{sources,build,tools,sysroot,logs}
+mkdir -p "$DISTRO"/{sources,build,tools,sysroot,logs,stamps}
 chown -R "$BUILDER:$BUILDER" "$DISTRO"
 
 export DISTRO
@@ -147,12 +148,24 @@ run_step_command() {
 run_step() {
     local script="$1"
     local user="${2:-$BUILDER}"
+    local cacheable="${3:-0}"
     local step="${script%.sh}"
     local log="$LOGS/$step.log"
+    local stamp="$STAMPS/$step.done"
     local rc=0
 
+    if [[ "$cacheable" -eq 1 && "${FORCE:-0}" -ne 1 && -f "$stamp" ]]; then
+        echo "==> Skipping $script (cached: $stamp)"
+        SUCCESS_STEPS+=("$step")
+        return 0
+    fi
+
+    rm -f "$stamp"
     echo "==> Running $script as $user (log: $log)"
     if run_step_command "$user" "$SCRIPT_DIR/scripts/$script" 2>&1 | tee "$log"; then
+        if [[ "$cacheable" -eq 1 ]]; then
+            touch "$stamp"
+        fi
         SUCCESS_STEPS+=("$step")
         echo "==> $step completed"
     else
@@ -167,16 +180,16 @@ run_step() {
 echo "Environment prepared."
 echo "Starting build process..."
 
-run_step "download.sh"
-run_step "setup-sysroot.sh"
-run_step "build-toolchain.sh"
-run_step "build-kernel.sh"
-run_step "build-userspace.sh"
-run_step "build-utilities.sh"
-run_step "build-rootfs.sh" root
-run_step "build-initramfs.sh" root
-run_step "make-image.sh" root
-run_step "make-iso.sh" root
+run_step "download.sh" "$BUILDER" 0
+run_step "setup-sysroot.sh" "$BUILDER" 1
+run_step "build-toolchain.sh" "$BUILDER" 1
+run_step "build-kernel.sh" "$BUILDER" 1
+run_step "build-userspace.sh" "$BUILDER" 1
+run_step "build-utilities.sh" "$BUILDER" 1
+run_step "build-rootfs.sh" root 0
+run_step "build-initramfs.sh" root 0
+run_step "make-image.sh" root 0
+run_step "make-iso.sh" root 0
 
 declare -A PROBLEM_PACKAGES=()
 

@@ -1,16 +1,34 @@
-.PHONY: help build run qemu clean
+.PHONY: help check build rebuild run qemu clean
 
 DISTRO ?= /home/builder/distro
+REQUIRED_TOOLS := bash gcc g++ make bison flex makeinfo wget cmake pkg-config rsync bc cpio grub-mkrescue xorriso
 
 help:
 	@echo "Available targets:"
-	@echo "  make build  - Build the entire distro (requires sudo)"
-	@echo "  make run    - Boot the built rootfs image in QEMU"
-	@echo "  make qemu   - Alias for 'make run'"
-	@echo "  make clean  - Remove build and image artifacts in $(DISTRO)"
+	@echo "  make check   - Check required host build tools"
+	@echo "  make build   - Build the distro (skips completed heavy steps)"
+	@echo "  make rebuild - Force a full rebuild from scratch"
+	@echo "  make run     - Boot the built rootfs image in QEMU"
+	@echo "  make qemu    - Alias for 'make run'"
+	@echo "  make clean   - Remove build, stamp, and image artifacts in $(DISTRO)"
 
-build:
+check:
+	@missing=""; \
+	for cmd in $(REQUIRED_TOOLS); do \
+		if ! command -v $$cmd >/dev/null 2>&1; then \
+			missing="$$missing $$cmd"; \
+		fi; \
+	done; \
+	if [ -n "$$missing" ]; then \
+		echo "Missing required host tools:$$missing" >&2; \
+		exit 1; \
+	fi
+
+build: check
 	sudo bash build.sh
+
+rebuild: check
+	sudo FORCE=1 bash build.sh
 
 run: qemu
 
@@ -18,4 +36,4 @@ qemu:
 	DISTRO=$(DISTRO) bash scripts/run-qemu.sh
 
 clean:
-	sudo rm -rf $(DISTRO)/build $(DISTRO)/images $(DISTRO)/rootfs $(DISTRO)/initramfs
+	sudo rm -rf $(DISTRO)/build $(DISTRO)/images $(DISTRO)/rootfs $(DISTRO)/initramfs $(DISTRO)/stamps
