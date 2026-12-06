@@ -7,7 +7,7 @@ source "$SCRIPT_DIR/config/build.conf"
 : "${DISTRO:=$HOME/distro}"
 SYSROOT="${SYSROOT:-$DISTRO/sysroot}"
 IMAGES="${IMAGES:-$DISTRO/images}"
-ROOTFS_IMAGE="${ROOTFS_IMAGE:-$IMAGES/distro-rootfs.ext4}"
+ROOTFS_IMAGE="${ROOTFS_IMAGE:-$IMAGES/yol-rootfs.ext4}"
 INITRAMFS="${INITRAMFS:-$IMAGES/initramfs.cpio.gz}"
 MEMORY="${MEMORY:-1024}"
 

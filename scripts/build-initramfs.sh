@@ -26,9 +26,9 @@ mknod -m 666 "$INITRAMFS/dev/null" c 1 3 2>/dev/null || true
 mknod -m 666 "$INITRAMFS/dev/zero" c 1 5 2>/dev/null || true
 
 cat > "$INITRAMFS/etc/os-release" <<'EOF'
-NAME="distro"
-PRETTY_NAME="distro"
-ID=distro
+NAME="YOL"
+PRETTY_NAME="YOL"
+ID=yol
 EOF
 
 find_binary() {

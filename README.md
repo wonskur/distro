@@ -1,6 +1,4 @@
-# distro
-
-My own linux distro
+# YOL
 
 ### Requirements
 

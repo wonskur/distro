@@ -7,7 +7,7 @@ source "$SCRIPT_DIR/config/build.conf"
 : "${DISTRO:=$HOME/distro}"
 ROOTFS="${ROOTFS:-$DISTRO/rootfs}"
 IMAGES="${IMAGES:-$DISTRO/images}"
-IMAGE="${IMAGE:-$IMAGES/distro-rootfs.ext4}"
+IMAGE="${IMAGE:-$IMAGES/yol-rootfs.ext4}"
 ROOTFS_SIZE="${ROOTFS_SIZE:-}"
 
 if [[ ! -d "$ROOTFS" ]]; then
@@ -37,7 +37,7 @@ fi
 
 rm -f "$IMAGE"
 truncate -s "$ROOTFS_SIZE" "$IMAGE"
-"$MKE2FS" -q -t ext4 -F -L distro -d "$ROOTFS" "$IMAGE"
+"$MKE2FS" -q -t ext4 -F -L yol -d "$ROOTFS" "$IMAGE"
 
 tar -C "$ROOTFS" -czf "$IMAGES/rootfs.tar.gz" .
 

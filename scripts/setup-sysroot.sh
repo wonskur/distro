@@ -65,14 +65,14 @@ devtmpfs /dev devtmpfs mode=0755,nosuid 0 0
 EOF
 
 cat > "$SYSROOT/etc/hosts" << 'EOF'
-127.0.0.1 localhost distro
+127.0.0.1 localhost yol
 ::1       localhost ip6-localhost ip6-loopback
 EOF
 
-echo "distro" > "$SYSROOT/etc/hostname"
+echo "yol" > "$SYSROOT/etc/hostname"
 
 cat > "$SYSROOT/etc/os-release" << 'EOF'
-NAME="distro"
-PRETTY_NAME="distro"
-ID=distro
+NAME="YOL"
+PRETTY_NAME="YOL"
+ID=yol
 EOF

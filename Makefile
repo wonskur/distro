@@ -6,7 +6,7 @@ REQUIRED_TOOLS := bash gcc g++ make bison flex makeinfo wget cmake pkg-config rs
 help:
 	@echo "Available targets:"
 	@echo "  make check   - Check required host build tools"
-	@echo "  make build   - Build the distro (skips completed heavy steps)"
+	@echo "  make build   - Build YOL (skips completed heavy steps)"
 	@echo "  make rebuild - Force a full rebuild from scratch"
 	@echo "  make run     - Boot the built rootfs image in QEMU"
 	@echo "  make qemu    - Alias for 'make run'"

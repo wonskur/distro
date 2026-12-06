@@ -48,17 +48,17 @@ mknod -m 666 "$ROOTFS/dev/random" c 1 8 2>/dev/null || true
 mknod -m 666 "$ROOTFS/dev/urandom" c 1 9 2>/dev/null || true
 
 cat > "$ROOTFS/etc/os-release" <<'EOF'
-NAME="distro"
-PRETTY_NAME="distro"
-ID=distro
+NAME="YOL"
+PRETTY_NAME="YOL"
+ID=yol
 EOF
 
 cat > "$ROOTFS/etc/issue" <<'EOF'
-distro \r (\l)
+YOL \r (\l)
 EOF
 
 cat > "$ROOTFS/etc/motd" <<'EOF'
-Welcome to distro.
+Welcome to YOL.
 EOF
 
 if [[ -f "$ROOTFS/etc/fstab" ]] && ! grep -qE "^[^#].*[[:space:]]/[[:space:]]" "$ROOTFS/etc/fstab"; then
@@ -85,9 +85,9 @@ mount -t tmpfs tmpfs /run 2>/dev/null || true
 
 exec </dev/console >/dev/console 2>&1
 
-hostname distro 2>/dev/null || true
+hostname yol 2>/dev/null || true
 echo
-echo "distro"
+echo "YOL"
 echo
 
 if [ -x /bin/bash ]; then

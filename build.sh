@@ -245,4 +245,4 @@ if ((${#FAILED_STEPS[@]})); then
     exit 1
 fi
 
-echo "Build process completed successfully."
+echo "Build process completed successfully. All files in /home/builder/distro"

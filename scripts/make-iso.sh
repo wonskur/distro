@@ -9,7 +9,7 @@ SYSROOT="${SYSROOT:-$DISTRO/sysroot}"
 ROOTFS="${ROOTFS:-$DISTRO/rootfs}"
 IMAGES="${IMAGES:-$DISTRO/images}"
 BUILD="${BUILD:-$DISTRO/build}"
-ISO="${ISO:-$IMAGES/distro.iso}"
+ISO="${ISO:-$IMAGES/yol.iso}"
 
 if [[ ! -d "$ROOTFS" ]]; then
     echo "Missing rootfs: $ROOTFS" >&2
@@ -52,7 +52,7 @@ cat > "$work/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=3
 
-menuentry "distro" {
+menuentry "YOL" {
     linux /boot/vmlinuz rdinit=/sbin/init console=ttyS0
     initrd /boot/rootfs.cpio.gz
 }
