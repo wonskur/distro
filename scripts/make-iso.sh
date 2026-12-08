@@ -53,7 +53,7 @@ set default=0
 set timeout=3
 
 menuentry "YOL" {
-    linux /boot/vmlinuz rdinit=/sbin/init console=ttyS0
+    linux /boot/vmlinuz rdinit=/sbin/init console=ttyS0 console=tty0
     initrd /boot/rootfs.cpio.gz
 }
 EOF
