@@ -30,5 +30,8 @@ sudo bash build.sh
 ### Run in QEMU
 
 ```bash
+sudo cp /home/builder/distro/images/distro.iso . && sudo chown $USER:$USER distro.iso
 make run
 ```
+
+
