@@ -89,6 +89,57 @@ build_autotools() {
     fix_la_paths
 }
 
+MESON_CROSS="$BUILD/utilities/meson-cross.txt"
+cat > "$MESON_CROSS" <<EOF
+[binaries]
+c = '$CC'
+cpp = '$CXX'
+ar = '$AR'
+strip = '$STRIP'
+pkg-config = 'pkg-config'
+
+[built-in options]
+c_args = ['--sysroot=$SYSROOT']
+cpp_args = ['--sysroot=$SYSROOT']
+c_link_args = ['--sysroot=$SYSROOT']
+cpp_link_args = ['--sysroot=$SYSROOT']
+
+[host_machine]
+system = 'linux'
+cpu_family = 'x86_64'
+cpu = 'x86_64'
+endian = 'little'
+EOF
+
+build_meson() {
+    local archive="$1"
+    shift
+
+    local src
+    src="$(get_source "$archive")"
+
+    local name
+    name="$(basename "$src")"
+
+    local build="$BUILD/utilities/$name"
+
+    rm -rf "$build"
+    meson setup "$build" "$src" \
+        --cross-file "$MESON_CROSS" \
+        --prefix=/usr \
+        --sysconfdir=/etc \
+        --localstatedir=/var \
+        --buildtype=release \
+        "$@"
+
+    ninja -C "$build" -j"$JOBS"
+    if command -v fakeroot >/dev/null 2>&1; then
+        fakeroot env DESTDIR="$SYSROOT" ninja -C "$build" install
+    else
+        DESTDIR="$SYSROOT" ninja -C "$build" install
+    fi
+}
+
 build_libcap() {
     local src
     src="$(get_source libcap-2.78.tar.xz)"
@@ -205,6 +256,166 @@ make \
     SBINDIR=/usr/sbin \
     LIBDIR=/usr/lib \
     install
+
+echo
+echo "Building dhcpcd"
+
+DHCPCD="$(get_source dhcpcd-10.5.3.tar.xz)"
+
+cd "$DHCPCD"
+
+./configure \
+    --target="$TARGET" \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --sbindir=/usr/sbin \
+    --dbdir=/var/lib/dhcpcd \
+    --rundir=/run/dhcpcd \
+    --disable-privsep
+
+make -j"$JOBS"
+make DESTDIR="$SYSROOT" install
+
+echo
+echo "Building git"
+
+GIT="$(get_source git-2.41.0.tar.xz)"
+
+cd "$GIT"
+
+ac_cv_fread_reads_directories=yes \
+ac_cv_snprintf_returns_bogus=no \
+ac_cv_iconv_omits_bom=no \
+CFLAGS="-O2 -std=gnu17" \
+./configure \
+    --build="$(gcc -dumpmachine)" \
+    --host="$TARGET" \
+    --prefix=/usr \
+    --with-openssl \
+    --with-curl \
+    --with-expat \
+    --without-tcltk
+
+make -j"$JOBS" \
+    CC="$CC" \
+    AR="$AR" \
+    CFLAGS="-O2 -std=gnu17" \
+    NO_GETTEXT=1
+
+make \
+    CC="$CC" \
+    AR="$AR" \
+    CFLAGS="-O2 -std=gnu17" \
+    NO_GETTEXT=1 \
+    DESTDIR="$SYSROOT" \
+    install
+
+echo
+echo "Building dbus"
+
+build_autotools "dbus-1.16.2.tar.xz" \
+    --disable-static \
+    --disable-tests \
+    --disable-doxygen-docs \
+    --disable-xml-docs \
+    --with-system-socket=/run/dbus/system_bus_socket \
+    --without-x
+
+echo
+echo "Building systemd"
+
+build_meson "systemd-262.1.tar.gz" \
+    -Dmode=release \
+    -Dfirstboot=false \
+    -Dinstall-tests=false \
+    -Dldconfig=false \
+    -Dman=disabled \
+    -Dhtml=disabled \
+    -Dhomed=disabled \
+    -Duserdb=false \
+    -Dsysusers=true \
+    -Dtmpfiles=true \
+    -Dnetworkd=true \
+    -Dresolved=true \
+    -Ddefault-dnssec=no \
+    -Drpmmacrosdir=no \
+    -Ddocdir=/usr/share/doc/systemd \
+    -Dpam=disabled \
+    -Dseccomp=disabled \
+    -Dselinux=disabled \
+    -Dapparmor=disabled \
+    -Daudit=disabled \
+    -Delfutils=disabled \
+    -Dlibcryptsetup=disabled \
+    -Dlibcurl=disabled \
+    -Dopenssl=enabled \
+    -Dzstd=enabled \
+    -Dxz=enabled \
+    -Dzlib=enabled \
+    -Dbzip2=disabled \
+    -Dlz4=disabled \
+    -Dblkid=enabled \
+    -Dkmod=enabled \
+    -Dacl=enabled \
+    -Ddbus=enabled
+
+echo
+echo "Building NetworkManager (nmtui) dependencies"
+
+build_autotools "libnl-3.12.0.tar.gz" \
+    --disable-static
+
+build_autotools "libndp-1.9.tar.gz" \
+    --disable-static
+
+SLANG="$(get_source slang-2.3.3.tar.bz2)"
+mkdir -p "$BUILD/utilities/slang-2.3.3"
+cd "$BUILD/utilities/slang-2.3.3"
+"$SLANG/configure" \
+    --build="$(gcc -dumpmachine)" \
+    --host="$TARGET" \
+    --prefix=/usr \
+    --sysconfdir=/etc
+make -j1
+make DESTDIR="$SYSROOT" install
+
+build_autotools "popt-1.19.tar.gz" \
+    --disable-static
+
+build_autotools "newt-0.52.25.tar.gz" \
+    --without-python \
+    --without-tcl
+
+build_meson "glib-2.84.2.tar.xz" \
+    -Dtests=false \
+    -Dman-pages=disabled \
+    -Ddocumentation=false \
+    -Dintrospection=disabled \
+    -Dselinux=disabled
+
+echo
+echo "Building NetworkManager (nmtui)"
+
+build_meson "NetworkManager-1.58.1.tar.xz" \
+    -Dnmtui=true \
+    -Dnmcli=true \
+    -Dsystemd_journal=true \
+    -Dsystemdsystemunitdir=/usr/lib/systemd/system \
+    -Dudev_dir=/usr/lib/udev \
+    -Ddbus_conf_dir=/usr/share/dbus-1/system.d \
+    -Dlibaudit=no \
+    -Dlibpsl=false \
+    -Dmodem_manager=false \
+    -Dppp=false \
+    -Dselinux=false \
+    -Dintrospection=false \
+    -Ddocs=false \
+    -Dtests=no \
+    -Dovs=false \
+    -Dqt=false \
+    -Dnm_cloud_setup=false \
+    -Dpolkit=false \
+    -Dsession_tracking=systemd
 
 echo
 echo "Installing iana-etc"

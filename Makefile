@@ -1,7 +1,7 @@
 .PHONY: help check build rebuild run qemu clean
 
 DISTRO ?= /home/builder/distro
-REQUIRED_TOOLS := bash gcc g++ make bison flex makeinfo wget cmake pkg-config rsync bc cpio grub-mkrescue xorriso
+REQUIRED_TOOLS := bash gcc g++ make bison flex makeinfo wget cmake pkg-config rsync bc cpio grub-mkrescue xorriso meson ninja gperf python3
 
 help:
 	@echo "Available targets:"
@@ -21,6 +21,10 @@ check:
 	done; \
 	if [ -n "$$missing" ]; then \
 		echo "Missing required host tools:$$missing" >&2; \
+		exit 1; \
+	fi
+	@if ! python3 -c "import jinja2" >/dev/null 2>&1; then \
+		echo "Missing required host Python module: jinja2 (e.g. python-jinja / python3-jinja2)" >&2; \
 		exit 1; \
 	fi
 

@@ -36,6 +36,50 @@ cd "$LINUX"
 
 make mrproper
 make ARCH=x86_64 defconfig
+
+# Ensure common real-hardware, VM, and USB-Ethernet drivers + AF_PACKET are built-in
+./scripts/config \
+    --enable CONFIG_DEVTMPFS \
+    --enable CONFIG_DEVTMPFS_MOUNT \
+    --enable CONFIG_CGROUPS \
+    --enable CONFIG_INOTIFY_USER \
+    --enable CONFIG_SIGNALFD \
+    --enable CONFIG_TIMERFD \
+    --enable CONFIG_EPOLL \
+    --enable CONFIG_FHANDLE \
+    --enable CONFIG_AUTOFS_FS \
+    --enable CONFIG_TMPFS_POSIX_ACL \
+    --enable CONFIG_TMPFS_XATTR \
+    --enable CONFIG_DMIID \
+    --enable CONFIG_PSI \
+    --enable CONFIG_NAMESPACES \
+    --enable CONFIG_NET_NS \
+    --enable CONFIG_PACKET \
+    --enable CONFIG_NETDEVICES \
+    --enable CONFIG_ETHERNET \
+    --enable CONFIG_VIRTIO_PCI \
+    --enable CONFIG_VIRTIO_NET \
+    --enable CONFIG_E100 \
+    --enable CONFIG_E1000 \
+    --enable CONFIG_E1000E \
+    --enable CONFIG_IGB \
+    --enable CONFIG_IGC \
+    --enable CONFIG_IXGBE \
+    --enable CONFIG_R8169 \
+    --enable CONFIG_TIGON3 \
+    --enable CONFIG_BNX2 \
+    --enable CONFIG_ATL1C \
+    --enable CONFIG_ALX \
+    --enable CONFIG_PCNET32 \
+    --enable CONFIG_VMXNET3 \
+    --enable CONFIG_USB_NET_DRIVERS \
+    --enable CONFIG_USB_NET_CDCETHER \
+    --enable CONFIG_USB_NET_CDC_NCM \
+    --enable CONFIG_USB_NET_RNDIS_HOST \
+    --enable CONFIG_USB_RTL8152 \
+    --enable CONFIG_USB_NET_AX88179_178A
+
+make ARCH=x86_64 olddefconfig
 make -j"$JOBS" ARCH=x86_64 CROSS_COMPILE="$TARGET-" bzImage modules
 
 mkdir -p "$SYSROOT/boot"

@@ -67,11 +67,47 @@ fi
 
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$ROOTFS/etc/resolv.conf"
 
+if [[ ! -f "$ROOTFS/etc/nsswitch.conf" ]]; then
+    cat > "$ROOTFS/etc/nsswitch.conf" <<'EOF'
+passwd: files
+group: files
+shadow: files
+hosts: files dns
+networks: files
+protocols: files
+services: files
+ethers: files
+rpc: files
+EOF
+fi
+
 if [[ -x "$ROOTFS/bin/bash" ]]; then
     ln -sfn bash "$ROOTFS/bin/sh"
 fi
 
-cat > "$ROOTFS/sbin/init" <<'EOF'
+if [[ -x "$ROOTFS/usr/lib/systemd/systemd" ]]; then
+    ln -sfn /usr/lib/systemd/systemd "$ROOTFS/sbin/init"
+    echo "yol" > "$ROOTFS/etc/hostname"
+    : > "$ROOTFS/etc/machine-id"
+
+    mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
+    mkdir -p "$ROOTFS/etc/systemd/system/getty@tty1.service.d"
+
+    cat > "$ROOTFS/etc/systemd/system/getty@tty1.service.d/autologin.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/usr/sbin/agetty --autologin root --noclear %I $TERM
+EOF
+
+    if [[ -f "$ROOTFS/usr/lib/systemd/system/NetworkManager.service" ]]; then
+        ln -sfn /usr/lib/systemd/system/NetworkManager.service \
+            "$ROOTFS/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+    elif [[ -f "$ROOTFS/usr/lib/systemd/system/systemd-networkd.service" ]]; then
+        ln -sfn /usr/lib/systemd/system/systemd-networkd.service \
+            "$ROOTFS/etc/systemd/system/multi-user.target.wants/systemd-networkd.service"
+    fi
+else
+    cat > "$ROOTFS/sbin/init" <<'EOF'
 #!/bin/sh
 
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -85,6 +121,12 @@ mount -t tmpfs tmpfs /run 2>/dev/null || true
 
 exec </dev/console >/dev/console 2>&1
 
+ip link set lo up 2>/dev/null || true
+if command -v dhcpcd >/dev/null 2>&1; then
+    mkdir -p /run/dhcpcd /var/lib/dhcpcd
+    dhcpcd -b >/dev/null 2>&1 || true
+fi
+
 hostname yol 2>/dev/null || true
 echo
 echo "YOL"
@@ -96,7 +138,8 @@ fi
 
 exec /bin/sh
 EOF
-chmod 755 "$ROOTFS/sbin/init"
+    chmod 755 "$ROOTFS/sbin/init"
+fi
 
 chown -R 0:0 "$ROOTFS"
 

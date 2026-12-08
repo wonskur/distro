@@ -1,0 +1,77 @@
+name: Build YOL ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 2048
+          swap-size-mb: 0
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            gawk \
+            bison \
+            flex \
+            texinfo \
+            wget \
+            cmake \
+            pkg-config \
+            rsync \
+            bc \
+            cpio \
+            xorriso \
+            grub-pc-bin \
+            grub-common \
+            mtools \
+            dosfstools \
+            meson \
+            ninja-build \
+            gperf \
+            python3-jinja2 \
+            fakeroot
+
+      - name: Check host tools
+        run: make check
+
+      - name: Build YOL
+        run: sudo bash build.sh
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yol-build-logs
+          path: /home/builder/distro/logs
+          if-no-files-found: ignore
+
+      - name: Prepare ISO artifact
+        run: |
+          sudo cp /home/builder/distro/images/yol.iso ./yol.iso
+          sudo chown "$USER:$USER" ./yol.iso
+
+      - name: Upload YOL ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: yol-iso
+          path: ./yol.iso
