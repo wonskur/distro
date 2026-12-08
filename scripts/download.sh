@@ -15,7 +15,7 @@ download() {
         echo "Already exists: $name"
         return 0
     fi
-    wget -P "$SOURCES" "$url"
+    wget --tries=5 --timeout=30 --retry-connrefused -P "$SOURCES" "$url"
 }
 
 for name in "${!packages[@]}"; do
