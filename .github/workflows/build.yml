@@ -20,6 +20,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential \
+            libelf-dev \
+            libssl-dev \
             gawk \
             bison \
             flex \
